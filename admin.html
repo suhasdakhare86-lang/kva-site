@@ -122,6 +122,7 @@
     box-shadow: var(--shadow-sm);
   }
   .assistant-note{color:var(--muted);font-size:.82rem;max-width:640px;margin:-8px 0 16px}
+  .verify-btn{font:inherit;font-size:.78rem;font-weight:600;padding:6px 10px;border-radius:8px;border:none;background:#0E4A43;color:#fff;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -244,6 +245,7 @@
   // ▼▼▼ n8n webhook URLs — set once the matching workflows are built ▼▼▼
   var UPLOAD_URL     = "https://aryandakhare.app.n8n.cloud/webhook/kva-media-upload";
   var BOOKINGS_URL   = "https://aryandakhare.app.n8n.cloud/webhook/kva-admin-bookings";
+  var VERIFY_URL     = "https://aryandakhare.app.n8n.cloud/webhook/kva-verify-booking";
   var ENQUIRIES_URL  = "https://aryandakhare.app.n8n.cloud/webhook/kva-admin-enquiries";
   // ▲▲▲
 
@@ -267,7 +269,8 @@
   }
 
   // Restore session
-  if (sessionStorage.getItem('kva_admin_ok') === '1') { showApp(); }
+  // (deferred so loadData, defined further down, exists before it runs)
+  if (sessionStorage.getItem('kva_admin_ok') === '1') { setTimeout(showApp, 0); }
 
   loginForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -319,7 +322,7 @@
     s = String(s || '').toLowerCase();
     if (['confirmed', 'active', 'converted', 'paid', 'fully-paid'].indexOf(s) > -1) return 'ok';
     if (['cancelled', 'rejected', 'lost', 'failed'].indexOf(s) > -1) return 'bad';
-    if (['pending', 'new', 'in-discussion', 'follow-up', 'unpaid'].indexOf(s) > -1) return 'warn';
+    if (['pending', 'new', 'in-discussion', 'follow-up', 'unpaid', 'advance-submitted', 'partial'].indexOf(s) > -1) return 'warn';
     return 'neutral';
   }
 
@@ -357,9 +360,9 @@
     }
 
     var cols = type === 'bookings'
-      ? [['code', 'Code'], ['customerName', 'Guest'], ['phone', 'Phone'], ['checkInDate', 'Check-in'], ['checkOutDate', 'Check-out'], ['totalGuests', 'Guests'], ['status', 'Status'], ['paymentStatus', 'Payment'], ['totalAmount', 'Total'], ['amountPaid', 'Paid'], ['outstandingAmount', 'Outstanding']]
+      ? [['code', 'Code'], ['customerName', 'Guest'], ['phone', 'Phone'], ['checkInDate', 'Visit date'], ['totalGuests', 'Guests'], ['status', 'Status'], ['paymentStatus', 'Payment'], ['totalAmount', 'Total'], ['advanceRequired', 'Advance due'], ['upiTxnId', 'UPI Txn ID'], ['amountPaid', 'Paid'], ['outstandingAmount', 'Outstanding'], ['_action', '']]
       : [['code', 'Code'], ['name', 'Name'], ['phone', 'Phone'], ['inquiryDate', 'Date'], ['inquiryType', 'Type'], ['status', 'Status'], ['message', 'Message']];
-    var moneyCols = { totalAmount: 1, amountPaid: 1, outstandingAmount: 1 };
+    var moneyCols = { totalAmount: 1, amountPaid: 1, outstandingAmount: 1, advanceRequired: 1 };
 
     var html = '<div class="table-scroll"><table><thead><tr>';
     cols.forEach(function (c) {
@@ -370,7 +373,9 @@
       html += '<tr>';
       cols.forEach(function (c) {
         var key = c[0], val = row[key];
-        if (key === 'checkInDate' || key === 'checkOutDate' || key === 'inquiryDate') val = fmtDate(val);
+        if (key === '_action') val = row.paymentStatus === 'advance-submitted'
+          ? '<button class="verify-btn" onclick="verifyBooking(\'' + row.code + '\', ' + Number(row.advanceRequired || 0) + ')">✔ Advance received</button>' : '';
+        else if (key === 'checkInDate' || key === 'checkOutDate' || key === 'inquiryDate') val = fmtDate(val);
         else if (key === 'status' || key === 'paymentStatus') val = badge(val || '—', statusKind(val));
         else if (key === 'outstandingAmount') {
           var out = Number(val || 0);
@@ -387,6 +392,22 @@
     html += '</tbody></table></div>';
     bodyEl.innerHTML = html;
   }
+
+  // Staff checked PhonePe and saw the advance -> mark booking confirmed (n8n "KVA · Verify Booking Payment").
+  window.verifyBooking = function (code, adv) {
+    var input = prompt('Advance received for ' + code + '?\nCheck the UPI Txn ID in PhonePe first.\n\nAmount received (₹):', adv);
+    if (input === null) return;
+    var amount = Number(input);
+    if (!(amount > 0)) { alert('Please enter a valid amount.'); return; }
+    fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': authHeader() }, body: JSON.stringify({ code: code, amount: amount }) })
+      .then(function (r) { if (r.status === 401) throw new Error('Not authorised'); return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Failed');
+        alert('✅ ' + code + ' confirmed. Paid ₹' + j.amountPaid + ', outstanding ₹' + j.outstandingAmount + '.\nPlease call / WhatsApp the guest to confirm.');
+        loadData('bookings');
+      })
+      .catch(function (e) { alert('Could not update: ' + e.message); });
+  };
 
   window.sortTable = function (type, key) {
     var s = SORT[type];
