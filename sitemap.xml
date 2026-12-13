@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://suhasdakhare86-lang.github.io/kva-site/</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/og-kshanbhar-vishranti-water-park.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/water-park-slides-near-chandrapur.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/kids-splash-pool-water-park-chandrapur.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/water-park-tower-slides-rajura.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/rain-dance-water-park.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/agro-tourism-bullock-cart-ride.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/palm-tree-road-photo-point.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/adventure-rope-net-agro-tourism.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/farm-swing-one-day-picnic.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/lake-view-sunset-picnic-spot.jpg</image:loc></image:image>
+    <image:image><image:loc>https://suhasdakhare86-lang.github.io/kva-site/images/kshanbhar-vishranti-water-park-entrance.jpg</image:loc></image:image>
   </url>
 </urlset>
